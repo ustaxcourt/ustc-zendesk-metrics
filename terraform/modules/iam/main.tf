@@ -346,6 +346,37 @@ resource "aws_iam_role_policy" "github_actions_permissions" {
         Effect = "Allow",
         Action = "lambda:GetEventSourceMapping",
         Resource = "*"
+      },
+      {
+        Effect = "Allow", # SNS topic and email subscriptions for Lambda error alerts
+        Action = [
+          "sns:CreateTopic",
+          "sns:DeleteTopic",
+          "sns:GetTopicAttributes",
+          "sns:SetTopicAttributes",
+          "sns:ListTagsForResource",
+          "sns:TagResource",
+          "sns:UntagResource",
+          "sns:Subscribe",
+          "sns:Unsubscribe",
+          "sns:GetSubscriptionAttributes",
+          "sns:ListSubscriptionsByTopic"
+        ],
+        Resource = [
+          "arn:aws:sns:${local.aws_region}:${data.aws_caller_identity.current.account_id}:${local.project_name}-lambda-alerts"
+        ]
+      },
+      {
+        Effect = "Allow", # CloudWatch metric alarms for Lambda errors
+        Action = [
+          "cloudwatch:PutMetricAlarm",
+          "cloudwatch:DeleteAlarms",
+          "cloudwatch:DescribeAlarms",
+          "cloudwatch:ListTagsForResource",
+          "cloudwatch:TagResource",
+          "cloudwatch:UntagResource"
+        ],
+        Resource = "arn:aws:cloudwatch:${local.aws_region}:${data.aws_caller_identity.current.account_id}:alarm:${local.project_name}-*"
       }
     ]
   })
