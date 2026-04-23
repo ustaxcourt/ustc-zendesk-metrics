@@ -55,3 +55,27 @@ resource "aws_lambda_function_recursion_config" "example" {
   function_name  = "${var.function_name_prefix}-processSqsMessage"
   recursive_loop = "Allow"
 }
+
+resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
+  for_each = var.enable_alarms ? local.lambda_functions : {}
+
+  alarm_name          = "${var.function_name_prefix}-${each.key}-errors"
+  alarm_description   = "Triggers when ${var.function_name_prefix}-${each.key} throws one or more errors."
+  namespace           = "AWS/Lambda"
+  metric_name         = "Errors"
+  dimensions = {
+    FunctionName = "${var.function_name_prefix}-${each.key}"
+  }
+
+  statistic           = "Sum"
+  period              = 60
+  evaluation_periods  = 1
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+
+  alarm_actions = [var.alarm_sns_topic_arn]
+  ok_actions    = [var.alarm_sns_topic_arn]
+
+  tags = var.tags
+}
