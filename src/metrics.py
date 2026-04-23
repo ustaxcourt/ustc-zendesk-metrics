@@ -17,20 +17,25 @@ retired_field_values_map = {
   'resolution': {
     'deferred': 'spam/other/not_applicable__no_action_needed',
     'spam/other/not_applicable__suspicious': 'spam/other/not_applicable__no_action_needed',
+    'user_education__fix_mailing_address': 'user_education__change_of_address',
   }
 }
 
 def get_field_value(field_name, key):
-  if key == 'None' or key == '':
-    return 'None'
+  try:
+      
+    if key == 'None' or key == '':
+      return 'None'
 
-  if field_name not in field_value_cache:
-    field_value_cache[field_name] = zendesk.get_ticket_field(field_name)
-  
-  if field_name in retired_field_values_map and key in retired_field_values_map[field_name]:
-    key = retired_field_values_map[field_name][key]
+    if field_name not in field_value_cache:
+      field_value_cache[field_name] = zendesk.get_ticket_field(field_name)
+    
+    if field_name in retired_field_values_map and key in retired_field_values_map[field_name]:
+      key = retired_field_values_map[field_name][key]
 
-  return field_value_cache[field_name][key]
+    return field_value_cache[field_name][key]
+  except Exception as e:
+    raise Exception(f"Error getting field value for field {field_name} and key {key} {e}")
 
 def update_ticket_in_database(ticket):
   '''
@@ -313,7 +318,12 @@ def build_dataset(item, item_key, annual_data):
 def get_solved_metrics(year, month):
   if month is not None:
     return get_resolutions_solved_by_month(year, month)
-
+  
+  cache_key = 'resolutions_solved_by_year'
+  counts = check_cache(cache_key, year, None)
+  if counts is not None:
+    return counts
+  
   # this will create ready-made datasets for the types and resolutions to return
   counts = {
     'types': [],
@@ -344,6 +354,8 @@ def get_solved_metrics(year, month):
         'label': item,
         'data': dataset
       })
+
+  save_cache(cache_key, year, None, counts)
 
   return counts
 
