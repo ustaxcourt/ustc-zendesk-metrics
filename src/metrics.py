@@ -185,8 +185,15 @@ def build_annual_cache_populate_queue(year):
   # if any of the monthly caches are missing, we can't build the annual cache yet, 
   # so we exit and wait for the monthly cache to be built and then try again when 
   # the next request for solved metrics comes in
+  today = date.today()
+  current_year = today.year
+  current_month = today.month
+
   print('build_annual_cache_populate_queue for year', year)
   for month in range(1, 13):
+    if year == current_year and month > current_month:
+      continue
+
     counts = check_cache('resolutions_solved_by_month', year, month)
     print('build_annual_cache_populate_queue for year', year, 'month', month, 'cache exists:', counts is not None)
     if counts is None:
