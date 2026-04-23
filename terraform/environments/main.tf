@@ -44,6 +44,8 @@ module "lambda" {
     processSqsMessage     = 600
   }
 
+  alarm_sns_topic_arn = module.sns.topic_arn
+
   tags = {
     Env     = var.environment
     Project = local.project_name
@@ -101,4 +103,15 @@ module "athena" {
   source = "../modules/athena"
   environment = var.environment
   project_name = local.project_name
+}
+
+module "sns" {
+  source = "../modules/sns"
+
+  topic_name   = "${local.project_name}-lambda-alerts"
+
+  tags = {
+    Env     = var.environment
+    Project = local.project_name
+  }
 }

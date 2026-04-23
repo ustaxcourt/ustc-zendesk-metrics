@@ -52,3 +52,9 @@ variable "lambda_timeouts" {
   description = "Map of function names to timeouts in seconds"
   type        = map(number)
 }
+
+variable "alarm_sns_topic_arn" {
+  description = "ARN of the SNS topic to notify when a Lambda function error alarm triggers. Set to null to disable alarms."
+  type        = string
+  default     = null
+}
