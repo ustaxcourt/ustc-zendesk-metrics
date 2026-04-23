@@ -57,7 +57,7 @@ resource "aws_lambda_function_recursion_config" "example" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
-  for_each = var.alarm_sns_topic_arn != null ? local.lambda_functions : {}
+  for_each = var.enable_alarms ? local.lambda_functions : {}
 
   alarm_name          = "${var.function_name_prefix}-${each.key}-errors"
   alarm_description   = "Triggers when ${var.function_name_prefix}-${each.key} throws one or more errors."

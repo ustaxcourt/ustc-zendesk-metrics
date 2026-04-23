@@ -45,6 +45,7 @@ module "lambda" {
   }
 
   alarm_sns_topic_arn = module.sns.topic_arn
+  enable_alarms       = true
 
   tags = {
     Env     = var.environment

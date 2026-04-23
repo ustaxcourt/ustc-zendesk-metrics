@@ -53,8 +53,14 @@ variable "lambda_timeouts" {
   type        = map(number)
 }
 
+variable "enable_alarms" {
+  description = "Whether to create CloudWatch metric alarms for Lambda errors."
+  type        = bool
+  default     = false
+}
+
 variable "alarm_sns_topic_arn" {
-  description = "ARN of the SNS topic to notify when a Lambda function error alarm triggers. Set to null to disable alarms."
+  description = "ARN of the SNS topic to notify when a Lambda function error alarm triggers. Required when enable_alarms is true."
   type        = string
   default     = null
 }

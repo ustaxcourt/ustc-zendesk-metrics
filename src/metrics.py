@@ -179,6 +179,25 @@ def build_cache_populate_queue():
       insert_item_into_queue('solved', params)
       insert_item_into_queue('created', params)
 
+def build_annual_cache_populate_queue(year):
+
+  # check to see if a monthly cache exists for each monnth of the specified year.
+  # if any of the monthly caches are missing, we can't build the annual cache yet, 
+  # so we exit and wait for the monthly cache to be built and then try again when 
+  # the next request for solved metrics comes in
+  for month in range(1, 13):
+    counts = check_cache('resolutions_solved_by_month', year, month)
+    if counts is None:
+      return
+
+  # cache exists for all months, so we can build the annual cache for the specified year. 
+  params = {
+    'year': year,
+    'month': None
+  }
+
+  insert_item_into_queue('solved', params)
+
 def update_metrics_cursor(new_cursor):
   global cached_cursor
   client = aws.get_s3_client()
@@ -303,6 +322,9 @@ def get_resolutions_solved_by_month(year, month):
     counts['resolutions_by_type'][ticket_type][ticket_resolution] = num_tickets
 
   save_cache(cache_key, year, month, counts)
+
+  # attempt to build annual cache for this year if it's not already built
+  build_annual_cache_populate_queue(year)
   return counts
 
 def build_dataset(item, item_key, annual_data):
